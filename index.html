@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffe3e4">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23eb377c' d='M16 29C-13 9 8-3 16 8C24-3 45 9 16 29Z'/%3E%3C/svg%3E">
+  <title>Книга для двоих</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#6b223e;background:#ffeff1}
+    main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:36px 20px;
+      background:radial-gradient(ellipse at 50% 32%,#fffdf9 5%,transparent 55%),radial-gradient(at 15% 92%,#fad6cc 5%,transparent 60%),linear-gradient(145deg,#ffdce8,#fff2e8 63%,#ffc3d5)}
+    .book{position:relative;width:clamp(122px,24vh,198px);aspect-ratio:.74;transform:perspective(960px) rotateY(-17deg) rotateZ(-8deg);
+      margin:0 0 48px;border-radius:8% 6% 6% 8%;background:linear-gradient(112deg,#ff8eaf,#ffd0cc 40%,#ffa0b2 63%,#ed5484);
+      box-shadow:inset 0 1px 3px #fff,0 2px #c46463,1px 4px #fff4dc,2px 6px #dca078,2px 9px #fff8df,1px 12px #da4169,0 36px 38px -12px #a92c5466}
+    .book:before{content:"";position:absolute;inset:0 auto 0 0;width:10%;border-radius:14px 0 0 14px;background:linear-gradient(90deg,#bd3460,#ff95ac 45%,#dc5c80 90%,#ffbfd2);box-shadow:1px 0 0 #fbd19d,2px 0 4px #a11b546e}
+    .book:after{content:"";position:absolute;top:104%;right:19%;width:13%;height:13%;background:linear-gradient(90deg,#c41855,#fe6991,#c71853);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+    .frame{position:absolute;inset:5% 7% 5% 16%;border:3px double #fff4c9;border-radius:5px;display:grid;place-items:center;box-shadow:0 0 2px #af6c3e,inset 0 0 2px #af6c3e}
+    .frame:before,.frame:after{content:'✦';position:absolute;color:#fff4c9;text-shadow:0 1px 2px #b46450;font:22px Georgia}
+    .frame:before{top:7%}.frame:after{bottom:7%}
+    svg{width:72%;filter:drop-shadow(0 4px 4px #bc3d586b)}
+    h1{font:italic 400 clamp(32px,8.5vw,52px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0}
+    p{font:16px/1.5 system-ui,sans-serif;max-width:31ch;margin:16px 0 0;min-height:3em;color:#80435b;text-wrap:balance}
+    button{border:1px solid #e8abaf;background:#fff9f9b0;border-radius:30px;color:inherit;font:600 16px system-ui;min-height:46px;padding:8px 26px;cursor:pointer;margin-top:16px}
+    iframe{position:fixed;inset:0;display:block;width:100%;height:100%;border:0;background:#ffeff1}
+    [hidden]{display:none}
+    @media(prefers-reduced-motion:no-preference){.loading .book{animation:breathe 1.65s ease-in-out infinite alternate}}
+    @keyframes breathe{to{transform:perspective(960px) translateY(-10px) rotateY(12deg) rotateZ(-3deg)}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="book" aria-hidden="true">
+      <div class="frame">
+        <svg viewBox="0 0 100 110">
+          <defs>
+            <linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#b35833"/><stop offset=".31" stop-color="#fff3b7"/><stop offset=".55" stop-color="#cf743a"/><stop offset=".76" stop-color="#fff9cd"/><stop offset="1" stop-color="#ce7556"/></linearGradient>
+            <radialGradient id="rose" cx=".35" cy=".29" r=".78"><stop stop-color="#ffbfcc"/><stop offset=".52" stop-color="#ff4987"/><stop offset=".9" stop-color="#bb174c"/><stop offset="1" stop-color="#ed6685"/></radialGradient>
+          </defs>
+          <path d="M29 43V31a21 21 0 0 1 42 0v12" fill="none" stroke="url(#gold)" stroke-width="8"/>
+          <path d="M50 101C42 93 5 72 5 51C5 28 31 19 50 39C69 19 95 28 95 51C95 72 58 93 50 101Z" stroke="url(#gold)" stroke-width="5" fill="url(#rose)"/>
+          <path d="M16 51Q19 37 32 39" stroke="#fff9ed" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M47 64a7 7 0 1 1 6 0l3 13H44Z" fill="#822045" stroke="#ffc98d" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </div>
+    <h1>Книга для двоих</h1>
+    <p role="status">Эта книга открывается по&nbsp;личной ссылке.</p>
+    <button hidden type="button">Попробовать ещё раз</button>
+    <noscript>Для чтения включите JavaScript в браузере.</noscript>
+  </main>
+  <script>
+    (() => {
+      const cover = document.querySelector('main');
+      const status = cover.querySelector('p');
+      const retry = cover.querySelector('button');
+      const intro = status.textContent;
+      let active, frame, source;
+      function reset() {
+        active?.abort();
+        frame?.remove();
+        if(source) URL.revokeObjectURL(source);
+        frame = source = null;
+        cover.hidden = false;
+        retry.hidden = true;
+        cover.classList.remove('loading');
+        status.textContent = intro;
+      }
+      async function openBook() {
+        reset();
+        if(!location.hash) return;
+        const invalid = 'Проверьте, что ссылка скопирована целиком.';
+        const match = /^#k=([\w-]{42}[AEIMQUYcgkosw048])$/.exec(location.hash);
+        if(!match){ status.textContent = invalid; return; }
+        if(!window.crypto?.subtle || !window.DecompressionStream){
+          status.textContent = 'Откройте ссылку в обновлённом Safari или Chrome.';
+          return;
+        }
+        active = new AbortController();
+        const signal = active.signal;
+        cover.classList.add('loading');
+        status.textContent = 'Открываем книгу…';
+        try {
+          const raw = atob(match[1].replace(/-/g,'+').replace(/_/g,'/')+'=');
+          const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+          const response = await fetch('./volume.bin?v=c85aaffee6507ab6',{credentials:'omit',redirect:'error',signal});
+          if(!response.ok) throw new Error();
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+          const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+          const html = await new Response(stream).arrayBuffer();
+          if(signal.aborted) return;
+          source = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+          frame = document.createElement('iframe');
+          frame.title = 'Книга для двоих';
+          frame.setAttribute('sandbox','allow-scripts');
+          frame.referrerPolicy = 'no-referrer';
+          frame.style.opacity = '0';
+          frame.onload = () => {
+            if(signal.aborted) return;
+            frame.style.opacity = '1';
+            cover.hidden = true;
+          };
+          frame.src = source;
+          document.body.append(frame);
+        } catch(error) {
+          if(signal.aborted) return;
+          cover.classList.remove('loading');
+          const wrongKey = error.name === 'OperationError';
+          status.textContent = wrongKey ? invalid : 'Не удалось загрузить книгу. Проверьте подключение.';
+          retry.hidden = wrongKey;
+        }
+      }
+      retry.onclick = openBook;
+      window.addEventListener('hashchange', openBook);
+      openBook();
+    })();
+  </script>
+</body>
+</html>
