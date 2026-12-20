@@ -12,6 +12,8 @@
   <style>
     *{box-sizing:border-box}
     body{margin:0;color:#6b223e;background:#ffeff1}
+    html{scrollbar-width:none}
+    html::-webkit-scrollbar{display:none}
     main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:36px 20px;
       background:radial-gradient(ellipse at 50% 32%,#fffdf9 5%,transparent 55%),radial-gradient(at 15% 92%,#fad6cc 5%,transparent 60%),linear-gradient(145deg,#ffdce8,#fff2e8 63%,#ffc3d5)}
     .book{position:relative;width:clamp(122px,24vh,198px);aspect-ratio:.74;transform:perspective(960px) rotateY(-17deg) rotateZ(-8deg);
@@ -26,7 +28,21 @@
     h1{font:italic 400 clamp(32px,8.5vw,52px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0}
     p{font:16px/1.5 system-ui,sans-serif;max-width:31ch;margin:16px 0 0;min-height:3em;color:#80435b;text-wrap:balance}
     button{border:1px solid #e8abaf;background:#fff9f9b0;border-radius:30px;color:inherit;font:600 16px system-ui;min-height:46px;padding:8px 26px;cursor:pointer;margin-top:16px}
-    iframe{position:fixed;inset:0;display:block;width:100%;height:100%;border:0;background:#ffeff1}
+    iframe{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);display:block;border:0;background:#ffeff1;
+      width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+      height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+    progress{display:none;margin:-12px 0 8px;appearance:none;width:158px;height:4px;border-radius:20px;overflow:hidden;border:0;background:#e6bac288;accent-color:#e72470}
+    .loading progress{display:block}
+    progress::-webkit-progress-bar{background:transparent}
+    progress::-webkit-progress-value{background:linear-gradient(90deg,#ff87b3,#da2464);border-radius:20px}
+    progress::-moz-progress-bar{background:#da2464}
+    @media(orientation:landscape) and (max-height:430px){
+      main{padding-block:15px}
+      .book{width:18svh;margin-bottom:24px}
+      h1{font-size:30px}
+      p{font-size:14px;margin-top:8px}
+    }
     [hidden]{display:none}
     @media(prefers-reduced-motion:no-preference){.loading .book{animation:breathe 1.65s ease-in-out infinite alternate}}
     @keyframes breathe{to{transform:perspective(960px) translateY(-10px) rotateY(12deg) rotateZ(-3deg)}}
@@ -50,6 +66,7 @@
     </div>
     <h1>Книга для двоих</h1>
     <p role="status">Эта книга открывается по&nbsp;личной ссылке.</p>
+    <progress aria-label="Загрузка книги" max="2825881" value="0"></progress>
     <button hidden type="button">Попробовать ещё раз</button>
     <noscript>Для чтения включите JavaScript в браузере.</noscript>
   </main>
@@ -58,6 +75,7 @@
       const cover = document.querySelector('main');
       const status = cover.querySelector('p');
       const retry = cover.querySelector('button');
+      const progress = cover.querySelector('progress');
       const intro = status.textContent;
       let active, frame, source;
       function reset() {
@@ -68,7 +86,44 @@
         cover.hidden = false;
         retry.hidden = true;
         cover.classList.remove('loading');
+        progress.value = 0;
         status.textContent = intro;
+      }
+      async function download(name,key,signal,bar) {
+        const response=await fetch('./'+name+'.bin?v=9b6f62a5cb421ee5',{credentials:'omit',redirect:'error',signal});
+        if(!response.ok) throw new Error();
+        let body=response;
+        if(bar && response.body && window.TransformStream){
+          const meter=new TransformStream({
+            transform(chunk,stream){ if(!signal.aborted) bar.value+=chunk.byteLength; stream.enqueue(chunk); }
+          });
+          body=new Response(response.body.pipeThrough(meter));
+        }
+        const bytes=new Uint8Array(await body.arrayBuffer());
+        if(bar && !signal.aborted)bar.value=bar.max;
+        const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+        const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer();
+      }
+      function startAlbum(key,signal) {
+        // The isolated reader receives image bytes over its own channel, never the invitation key.
+        const {port1,port2}=new MessageChannel();
+        signal.addEventListener('abort',()=>port1.close(),{once:true});
+        frame.contentWindow.postMessage('album-channel','*',[port2]);
+        async function deliver(){
+          port1.onmessage=null;
+          try{
+            const images=await download('album',key,signal);
+            if(signal.aborted)return;
+            port1.postMessage(images,[images]);
+            port1.close();
+          }catch{
+            if(signal.aborted)return;
+            port1.onmessage=deliver;
+            port1.postMessage('retry');
+          }
+        }
+        deliver();
       }
       async function openBook() {
         reset();
@@ -87,12 +142,7 @@
         try {
           const raw = atob(match[1].replace(/-/g,'+').replace(/_/g,'/')+'=');
           const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
-          const response = await fetch('./volume.bin?v=c85aaffee6507ab6',{credentials:'omit',redirect:'error',signal});
-          if(!response.ok) throw new Error();
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
-          const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
-          const html = await new Response(stream).arrayBuffer();
+          const html = await download('volume',key,signal,progress);
           if(signal.aborted) return;
           source = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
           frame = document.createElement('iframe');
@@ -102,8 +152,10 @@
           frame.style.opacity = '0';
           frame.onload = () => {
             if(signal.aborted) return;
+            frame.onload = null;
             frame.style.opacity = '1';
             cover.hidden = true;
+            startAlbum(key,signal);
           };
           frame.src = source;
           document.body.append(frame);
