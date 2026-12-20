@@ -66,7 +66,7 @@
     </div>
     <h1>Книга для двоих</h1>
     <p role="status">Эта книга открывается по&nbsp;личной ссылке.</p>
-    <progress aria-label="Загрузка книги" max="2832103" value="0"></progress>
+    <progress aria-label="Загрузка книги" max="2832035" value="0"></progress>
     <button hidden type="button">Попробовать ещё раз</button>
     <noscript>Для чтения включите JavaScript в браузере.</noscript>
   </main>
@@ -90,7 +90,7 @@
         status.textContent = intro;
       }
       async function download(name,key,signal,bar) {
-        const response=await fetch('./'+name+'.bin?v=c16884ea70f9787e',{credentials:'omit',redirect:'error',signal});
+        const response=await fetch('./'+name+'.bin?v=ed2009a340d72c60',{credentials:'omit',redirect:'error',signal});
         if(!response.ok) throw new Error();
         let body=response;
         if(bar && response.body && window.TransformStream){
