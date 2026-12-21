@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Пять глав о том, как появилось «мы». Открой со звуком 💗">
   <meta name="twitter:image" content="https://hirurg-lybitel.github.io/love-story/telegram-cover.jpg">
   <meta name="theme-color" content="#ffe3e4">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23eb377c' d='M16 29C-13 9 8-3 16 8C24-3 45 9 16 29Z'/%3E%3C/svg%3E">
   <style>
     *{box-sizing:border-box}
@@ -83,7 +83,7 @@
     </div>
     <h1>Одно место на двоих</h1>
     <p role="status">Эта книга открывается по&nbsp;личной ссылке.</p>
-    <progress aria-label="Загрузка книги" max="2837116" value="0"></progress>
+    <progress aria-label="Загрузка книги" max="3032643" value="0"></progress>
     <button hidden type="button">Попробовать ещё раз</button>
     <noscript>Для чтения включите JavaScript в браузере.</noscript>
   </main>
@@ -131,7 +131,7 @@ SOFTWARE.-->
         status.textContent = intro;
       }
       async function download(name,key,signal,bar) {
-        const response=await fetch('./'+name+'.bin?v=7118d5c00f54f0fc',{credentials:'omit',redirect:'error',signal});
+        const response=await fetch('./'+name+'.bin?v=ea3b27392e498cab',{credentials:'omit',redirect:'error',signal});
         if(!response.ok) throw new Error();
         let body=response;
         if(bar && response.body && window.TransformStream){
@@ -197,6 +197,7 @@ SOFTWARE.-->
           frame = document.createElement('iframe');
           frame.title = 'Книга для двоих';
           frame.setAttribute('sandbox','allow-scripts');
+          frame.setAttribute('allow','autoplay *');
           frame.referrerPolicy = 'no-referrer';
           frame.style.opacity = '0';
           frame.onload = () => {
